@@ -1,0 +1,1183 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#043927" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <title>আমলসাথী (AmalSathi) — দৈনিক ইবাদত ট্র্যাকার</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Noto+Sans+Bengali:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --emerald-950: #02261b;
+      --emerald-900: #043927;
+      --emerald-800: #064e3b;
+      --emerald-700: #065f46;
+      --emerald-600: #059669;
+      --emerald-100: #d1fae5;
+      --emerald-50: #ecfdf5;
+      --cream-100: #faf7f0;
+      --cream-200: #f3ede0;
+      --cream-300: #e7dec8;
+      --white: #ffffff;
+      --gold-600: #b08823;
+      --gold-500: #d4af37;
+      --gold-400: #e5c158;
+      --gold-100: #fbf3d5;
+      --text-main: #132a22;
+      --text-muted: #556b63;
+      --danger: #b91c1c;
+      --danger-bg: #fee2e2;
+      --radius-lg: 18px;
+      --radius-md: 14px;
+      --radius-sm: 10px;
+      --shadow-sm: 0 2px 10px rgba(4, 57, 39, 0.06);
+      --shadow-md: 0 8px 24px rgba(4, 57, 39, 0.12);
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; margin: 0; padding: 0; }
+
+    html, body {
+      font-family: 'Hind Siliguri', 'Noto Sans Bengali', system-ui, -apple-system, sans-serif;
+      background-color: #e9e3d5;
+      color: var(--text-main);
+      min-height: 100vh;
+      line-height: 1.5;
+      overflow-x: hidden;
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 480px;
+      margin: 0 auto;
+      min-height: 100vh;
+      background-color: var(--cream-100);
+      position: relative;
+      padding-bottom: calc(88px + env(safe-area-inset-bottom));
+      box-shadow: 0 0 40px rgba(2, 38, 27, 0.14);
+    }
+
+    .top-header {
+      background: linear-gradient(155deg, var(--emerald-950) 0%, var(--emerald-900) 55%, var(--emerald-800) 100%);
+      color: var(--white);
+      padding: calc(14px + env(safe-area-inset-top)) 16px 20px;
+      border-bottom-left-radius: 26px;
+      border-bottom-right-radius: 26px;
+      position: relative;
+      overflow: hidden;
+      border-bottom: 2px solid rgba(212, 175, 55, 0.6);
+    }
+
+    .islamic-pattern-overlay {
+      position: absolute;
+      inset: 0;
+      opacity: 0.09;
+      pointer-events: none;
+      background-image: url("data:image/svg+xml,%3Csvg width='80' height='80' viewBox='0 0 80 80' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%23d4af37' stroke-width='1.2'%3E%3Cpolygon points='40,6 49,31 74,40 49,49 40,74 31,49 6,40 31,31'/%3E%3Crect x='20' y='20' width='40' height='40' transform='rotate(45 40 40)'/%3E%3Ccircle cx='40' cy='40' r='10'/%3E%3C/g%3E%3C/svg%3E");
+    }
+
+    .header-top-row { display: flex; align-items: center; justify-content: space-between; position: relative; z-index: 2; gap: 10px; }
+    .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .brand-logo {
+      width: 40px; height: 40px; border-radius: 12px;
+      background: linear-gradient(135deg, rgba(212, 175, 55, 0.25), rgba(212, 175, 55, 0.08));
+      border: 1.5px solid var(--gold-500);
+      display: grid; place-items: center; flex-shrink: 0;
+    }
+    .brand-text h1 { font-size: 1.18rem; font-weight: 700; color: var(--white); line-height: 1.2; }
+    .brand-text span { font-size: 0.72rem; color: var(--gold-400); display: block; }
+
+    .sync-pill {
+      display: inline-flex; align-items: center; gap: 6px; padding: 6px 11px; border-radius: 999px;
+      background: rgba(255, 255, 255, 0.1); border: 1px solid rgba(212, 175, 55, 0.4);
+      color: var(--cream-100); font-family: inherit; font-size: 0.74rem; font-weight: 600; cursor: pointer; flex-shrink: 0;
+    }
+    .sync-dot { width: 8px; height: 8px; border-radius: 50%; background: #fbbf24; }
+    .sync-dot.online { background: #34d399; box-shadow: 0 0 8px #34d399; }
+
+    .main-content { padding: 14px 14px 20px; }
+    .view-section { display: none; animation: fadeSlide 0.2s ease-out; }
+    .view-section.active { display: block; }
+    @keyframes fadeSlide { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+    .card {
+      background: var(--white); border: 1px solid var(--cream-300); border-radius: var(--radius-lg);
+      padding: 15px; margin-bottom: 14px; box-shadow: var(--shadow-sm);
+    }
+    .card-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; gap: 8px; }
+    .card-title { display: flex; align-items: center; gap: 8px; font-size: 1rem; font-weight: 700; color: var(--emerald-900); }
+    .card-badge {
+      font-size: 0.75rem; font-weight: 600; padding: 3px 10px; border-radius: 999px;
+      background: var(--gold-100); color: var(--gold-600); border: 1px solid rgba(212, 175, 55, 0.45); white-space: nowrap;
+    }
+
+    .date-nav-bar {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      background: var(--white); border: 1px solid var(--cream-300); border-radius: var(--radius-md);
+      padding: 8px 10px; margin-bottom: 12px; box-shadow: var(--shadow-sm);
+    }
+    .icon-btn {
+      width: 42px; height: 42px; border-radius: 11px; border: 1px solid var(--cream-300);
+      background: var(--cream-100); color: var(--emerald-900); display: grid; place-items: center;
+      cursor: pointer; font-size: 1.2rem; font-weight: 700; flex-shrink: 0;
+    }
+    .icon-btn:active { transform: scale(0.95); background: var(--cream-200); }
+    .icon-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+    .date-center { flex: 1; text-align: center; cursor: pointer; min-width: 0; }
+    .date-main-text { font-size: 0.94rem; font-weight: 700; color: var(--emerald-900); }
+    .date-hijri-text { font-size: 0.74rem; color: var(--gold-600); font-weight: 600; }
+
+    .past-edit-banner {
+      display: none; align-items: center; justify-content: space-between; gap: 8px;
+      background: var(--gold-100); border: 1px solid var(--gold-500); color: #6b4e07;
+      padding: 8px 12px; border-radius: var(--radius-sm); font-size: 0.81rem; font-weight: 600; margin-bottom: 12px;
+    }
+    .past-edit-banner.show { display: flex; }
+    .btn-mini {
+      border: none; background: var(--emerald-900); color: var(--white); padding: 6px 11px;
+      border-radius: 8px; font-family: inherit; font-size: 0.75rem; font-weight: 600; cursor: pointer; white-space: nowrap;
+    }
+
+    .progress-hero {
+      background: linear-gradient(135deg, var(--emerald-900) 0%, var(--emerald-800) 100%);
+      color: var(--white); border-radius: var(--radius-lg); padding: 16px; margin-bottom: 14px;
+      border: 1.5px solid rgba(212, 175, 55, 0.6); box-shadow: var(--shadow-md);
+      display: flex; align-items: center; gap: 14px; position: relative; overflow: hidden;
+    }
+    .ring-wrap { position: relative; width: 88px; height: 88px; flex-shrink: 0; }
+    .ring-svg { transform: rotate(-90deg); width: 88px; height: 88px; }
+    .ring-bg { fill: none; stroke: rgba(255, 255, 255, 0.16); stroke-width: 8; }
+    .ring-fg { fill: none; stroke: var(--gold-500); stroke-width: 8; stroke-linecap: round; transition: stroke-dashoffset 0.35s ease; }
+    .ring-center-text { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+    .ring-percent { font-size: 1.2rem; font-weight: 700; color: var(--gold-400); line-height: 1.1; }
+    .ring-label { font-size: 0.68rem; color: rgba(255, 255, 255, 0.85); }
+    .hero-stats { flex: 1; min-width: 0; }
+    .hero-stats h2 { font-size: 0.98rem; font-weight: 700; margin-bottom: 8px; color: var(--white); }
+    .stat-mini-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+    .stat-mini-item {
+      background: rgba(255, 255, 255, 0.1); border: 1px solid rgba(212, 175, 55, 0.28);
+      border-radius: 10px; padding: 5px 8px; font-size: 0.74rem; display: flex; justify-content: space-between; align-items: center; gap: 4px;
+    }
+    .stat-mini-item strong { color: var(--gold-400); font-weight: 700; }
+
+    .prayer-row {
+      display: flex; align-items: center; justify-content: space-between; padding: 10px;
+      border-radius: var(--radius-md); background: var(--cream-100); border: 1px solid var(--cream-300); margin-bottom: 9px; gap: 8px;
+    }
+    .prayer-row:last-child { margin-bottom: 0; }
+    .prayer-info { min-width: 82px; }
+    .prayer-name { font-size: 0.96rem; font-weight: 700; color: var(--emerald-900); display: block; line-height: 1.2; }
+    .prayer-rakat { font-size: 0.7rem; color: var(--text-muted); }
+    .prayer-toggles { display: flex; gap: 6px; flex-wrap: nowrap; }
+
+    .check-pill {
+      display: inline-flex; align-items: center; gap: 5px; padding: 8px 10px; min-height: 42px;
+      border-radius: 11px; border: 1.5px solid var(--cream-300); background: var(--white);
+      color: var(--text-main); font-family: inherit; font-size: 0.8rem; font-weight: 600; cursor: pointer; user-select: none;
+    }
+    .check-pill .box {
+      width: 18px; height: 18px; border-radius: 5px; border: 2px solid var(--emerald-700);
+      display: grid; place-items: center; font-size: 0.74rem; color: transparent; background: var(--white); flex-shrink: 0;
+    }
+    .check-pill.checked-fard { background: var(--emerald-900); border-color: var(--emerald-900); color: var(--white); }
+    .check-pill.checked-fard .box { background: var(--gold-500); border-color: var(--gold-500); color: var(--emerald-950); font-weight: 800; }
+    .check-pill.checked-sunnah { background: var(--emerald-50); border-color: var(--emerald-600); color: var(--emerald-900); }
+    .check-pill.checked-sunnah .box { background: var(--emerald-600); border-color: var(--emerald-600); color: var(--white); font-weight: 800; }
+
+    .extra-item {
+      display: flex; align-items: center; justify-content: space-between; padding: 12px;
+      border-radius: var(--radius-md); border: 1.5px solid var(--cream-300); background: var(--cream-100);
+      margin-bottom: 9px; cursor: pointer; min-height: 56px; width: 100%; text-align: left; font-family: inherit;
+    }
+    .extra-item:last-child { margin-bottom: 0; }
+    .extra-item.active { background: linear-gradient(90deg, var(--emerald-50), #fffdf7); border-color: var(--emerald-600); }
+    .extra-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .extra-icon {
+      width: 38px; height: 38px; border-radius: 10px; background: var(--white); border: 1px solid var(--cream-300);
+      display: grid; place-items: center; font-size: 1.15rem; flex-shrink: 0;
+    }
+    .extra-item.active .extra-icon { background: var(--emerald-900); color: var(--gold-400); border-color: var(--gold-500); }
+    .extra-title { font-size: 0.94rem; font-weight: 700; color: var(--emerald-900); display: block; }
+    .extra-sub { font-size: 0.74rem; color: var(--text-muted); display: block; }
+    .extra-toggle-badge {
+      width: 28px; height: 28px; border-radius: 9px; border: 2px solid var(--cream-300); background: var(--white);
+      display: grid; place-items: center; font-size: 0.9rem; font-weight: 800; color: transparent; flex-shrink: 0;
+    }
+    .extra-item.active .extra-toggle-badge { background: var(--emerald-600); border-color: var(--emerald-600); color: var(--white); }
+
+    .form-grid-3 { display: grid; grid-template-columns: 0.9fr 1.5fr 0.9fr; gap: 8px; margin-bottom: 10px; }
+    .field-group label { display: block; font-size: 0.75rem; font-weight: 600; color: var(--text-muted); margin-bottom: 4px; }
+    .input-control, .select-control, .textarea-control {
+      width: 100%; border: 1.5px solid var(--cream-300); background: var(--cream-100); border-radius: var(--radius-sm);
+      padding: 10px; font-family: inherit; font-size: 0.88rem; color: var(--text-main); outline: none; min-height: 44px;
+    }
+    .input-control:focus, .select-control:focus, .textarea-control:focus { border-color: var(--emerald-700); background: var(--white); }
+    .textarea-control { min-height: 96px; resize: vertical; line-height: 1.55; }
+
+    .btn-primary {
+      width: 100%; min-height: 44px; border: none; border-radius: var(--radius-sm);
+      background: linear-gradient(135deg, var(--emerald-900), var(--emerald-700)); color: var(--white);
+      font-family: inherit; font-size: 0.92rem; font-weight: 700; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px; border-bottom: 2px solid var(--gold-500);
+    }
+    .btn-secondary {
+      width: 100%; min-height: 42px; border: 1.5px solid var(--emerald-800); border-radius: var(--radius-sm);
+      background: var(--white); color: var(--emerald-900); font-family: inherit; font-size: 0.88rem; font-weight: 700;
+      cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    }
+
+    .quran-log-list { margin-top: 12px; display: flex; flex-direction: column; gap: 8px; }
+    .quran-log-item {
+      display: flex; align-items: center; justify-content: space-between; padding: 10px 12px;
+      border-radius: var(--radius-sm); background: var(--emerald-50); border: 1px solid var(--emerald-100); gap: 8px;
+    }
+    .quran-log-meta { font-size: 0.86rem; font-weight: 600; color: var(--emerald-900); }
+    .quran-log-sub { font-size: 0.74rem; color: var(--text-muted); }
+    .btn-delete { border: none; background: var(--danger-bg); color: var(--danger); width: 34px; height: 34px; border-radius: 8px; font-weight: 700; cursor: pointer; flex-shrink: 0; }
+    .empty-hint {
+      text-align: center; font-size: 0.82rem; color: var(--text-muted); padding: 12px 8px;
+      background: var(--cream-100); border-radius: var(--radius-sm); border: 1px dashed var(--cream-300); margin-top: 10px;
+    }
+
+    .cal-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+    .cal-month-title { font-size: 1.02rem; font-weight: 700; color: var(--emerald-900); }
+    .cal-weekdays { display: grid; grid-template-columns: repeat(7, 1fr); text-align: center; font-size: 0.74rem; font-weight: 700; color: var(--text-muted); margin-bottom: 6px; }
+    .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; }
+    .cal-day {
+      aspect-ratio: 1 / 1.06; border-radius: 10px; border: 1px solid var(--cream-300); background: var(--cream-100);
+      display: flex; flex-direction: column; align-items: center; justify-content: center; font-family: inherit; cursor: pointer; padding: 2px;
+    }
+    .cal-day.empty { background: transparent; border-color: transparent; cursor: default; }
+    .cal-day.future { opacity: 0.42; cursor: not-allowed; }
+    .cal-day.selected { border: 2px solid var(--gold-500); box-shadow: 0 0 0 2px rgba(212, 175, 55, 0.25); }
+    .cal-day.today-mark { border-color: var(--emerald-900); }
+    .cal-day-num { font-size: 0.82rem; font-weight: 700; color: var(--text-main); line-height: 1.1; }
+    .cal-day-pct { font-size: 0.62rem; font-weight: 700; margin-top: 2px; }
+    .cal-day.lvl-high { background: var(--emerald-900); border-color: var(--emerald-900); }
+    .cal-day.lvl-high .cal-day-num { color: var(--white); }
+    .cal-day.lvl-high .cal-day-pct { color: var(--gold-400); }
+    .cal-day.lvl-mid { background: var(--emerald-100); border-color: var(--emerald-600); }
+    .cal-day.lvl-mid .cal-day-pct { color: var(--emerald-900); }
+    .cal-day.lvl-low { background: var(--gold-100); border-color: var(--gold-500); }
+    .cal-day.lvl-low .cal-day-pct { color: #7c5806; }
+
+    .cal-legend { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; font-size: 0.72rem; color: var(--text-muted); justify-content: center; }
+    .legend-dot { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 4px; vertical-align: middle; }
+    .history-detail-card { margin-top: 12px; }
+    .history-summary-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin: 10px 0 12px; }
+    .summary-box { background: var(--cream-100); border: 1px solid var(--cream-300); border-radius: var(--radius-sm); padding: 8px 10px; }
+    .summary-box span { display: block; font-size: 0.72rem; color: var(--text-muted); }
+    .summary-box strong { font-size: 0.94rem; color: var(--emerald-900); }
+
+    .segmented-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; background: var(--cream-200); padding: 5px; border-radius: 13px; margin-bottom: 14px; }
+    .seg-btn { min-height: 40px; border: none; border-radius: 9px; background: transparent; font-family: inherit; font-size: 0.85rem; font-weight: 700; color: var(--text-muted); cursor: pointer; }
+    .seg-btn.active { background: var(--emerald-900); color: var(--gold-400); box-shadow: var(--shadow-sm); }
+
+    .kpi-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 14px; }
+    .kpi-card { background: var(--white); border: 1px solid var(--cream-300); border-radius: var(--radius-md); padding: 12px; box-shadow: var(--shadow-sm); }
+    .kpi-label { font-size: 0.74rem; color: var(--text-muted); display: block; }
+    .kpi-value { font-size: 1.25rem; font-weight: 700; color: var(--emerald-900); margin-top: 2px; display: block; }
+    .kpi-sub { font-size: 0.7rem; color: var(--gold-600); font-weight: 600; }
+
+    .bar-chart {
+      display: flex; align-items: flex-end; justify-content: space-between; gap: 6px; height: 150px;
+      padding: 12px 6px 4px; background: var(--cream-100); border-radius: var(--radius-md); border: 1px solid var(--cream-300); overflow-x: auto;
+    }
+    .bar-col { flex: 1; min-width: 22px; display: flex; flex-direction: column; align-items: center; height: 100%; justify-content: flex-end; gap: 4px; }
+    .bar-val { font-size: 0.62rem; font-weight: 700; color: var(--emerald-900); }
+    .bar-track { width: 100%; max-width: 24px; height: 92px; background: var(--cream-200); border-radius: 6px; display: flex; align-items: flex-end; overflow: hidden; }
+    .bar-fill { width: 100%; background: linear-gradient(180deg, var(--gold-500), var(--emerald-800)); border-radius: 6px; transition: height 0.35s ease; }
+    .bar-lbl { font-size: 0.64rem; color: var(--text-muted); font-weight: 600; white-space: nowrap; }
+
+    .prayer-breakdown-row { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+    .prayer-breakdown-row:last-child { margin-bottom: 0; }
+    .pb-name { width: 58px; font-size: 0.84rem; font-weight: 700; color: var(--emerald-900); }
+    .pb-track { flex: 1; height: 10px; background: var(--cream-200); border-radius: 999px; overflow: hidden; }
+    .pb-fill { height: 100%; background: linear-gradient(90deg, var(--emerald-800), var(--gold-500)); border-radius: 999px; }
+    .pb-pct { width: 44px; text-align: right; font-size: 0.78rem; font-weight: 700; color: var(--text-main); }
+
+    .profile-box { display: flex; align-items: center; gap: 12px; padding: 12px; background: var(--cream-100); border-radius: var(--radius-md); border: 1px solid var(--cream-300); margin-bottom: 12px; }
+    .avatar {
+      width: 50px; height: 50px; border-radius: 50%; background: var(--emerald-900); color: var(--gold-400);
+      display: grid; place-items: center; font-size: 1.3rem; font-weight: 700; border: 2px solid var(--gold-500); flex-shrink: 0;
+    }
+    .google-btn {
+      width: 100%; min-height: 46px; border-radius: var(--radius-sm); border: 1.5px solid var(--cream-300);
+      background: var(--white); color: var(--text-main); font-family: inherit; font-size: 0.92rem; font-weight: 700;
+      cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 10px; box-shadow: var(--shadow-sm);
+    }
+    .info-box { background: var(--emerald-50); border: 1px solid var(--emerald-100); border-radius: var(--radius-sm); padding: 10px 12px; font-size: 0.8rem; color: var(--emerald-900); margin-top: 10px; }
+
+    .bottom-nav {
+      position: fixed; bottom: 0; left: 50%; transform: translateX(-50%); width: 100%; max-width: 480px;
+      background: var(--white); border-top: 1.5px solid var(--cream-300); display: grid; grid-template-columns: repeat(4, 1fr);
+      padding: 6px 6px calc(8px + env(safe-area-inset-bottom)); z-index: 50; box-shadow: 0 -4px 20px rgba(4, 57, 39, 0.08);
+    }
+    .nav-btn {
+      border: none; background: transparent; display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 3px; padding: 6px 4px; border-radius: 12px; font-family: inherit; font-size: 0.72rem; font-weight: 600; color: var(--text-muted); cursor: pointer;
+    }
+    .nav-btn.active { color: var(--emerald-900); background: var(--emerald-50); font-weight: 700; }
+    .nav-btn.active svg { stroke: var(--emerald-900); }
+
+    .toast {
+      position: fixed; bottom: calc(84px + env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%) translateY(16px);
+      background: var(--emerald-950); color: var(--gold-400); border: 1px solid var(--gold-500);
+      padding: 9px 16px; border-radius: 999px; font-size: 0.82rem; font-weight: 600; opacity: 0; pointer-events: none;
+      transition: all 0.22s ease; z-index: 100; white-space: nowrap; max-width: 90vw; overflow: hidden; text-overflow: ellipsis;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    @media (max-width: 360px) {
+      .prayer-toggles { gap: 4px; }
+      .check-pill { padding: 7px 8px; font-size: 0.74rem; }
+      .form-grid-3 { grid-template-columns: 1fr; }
+      .progress-hero { gap: 10px; padding: 13px; }
+    }
+  </style>
+</head>
+<body>
+<div class="app-shell">
+  <header class="top-header">
+    <div class="islamic-pattern-overlay"></div>
+    <div class="header-top-row">
+      <div class="brand">
+        <div class="brand-logo" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#e5c158" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1>আমলসাথী</h1>
+          <span>দৈনিক ইবাদত ও আমল ট্র্যাকার</span>
+        </div>
+      </div>
+      <button class="sync-pill" id="headerSyncBtn" type="button" onclick="switchTab('account')">
+        <span class="sync-dot" id="syncDot"></span>
+        <span id="syncText">অফলাইন সেভ</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="main-content">
+    <!-- 1. DAILY DASHBOARD -->
+    <section id="view-today" class="view-section active">
+      <div class="date-nav-bar">
+        <button class="icon-btn" id="prevDayBtn" type="button" aria-label="আগের দিন">&#8249;</button>
+        <div class="date-center" onclick="goToToday()" title="আজকের তারিখে ফিরে যান">
+          <div class="date-main-text" id="displayDateBn">লোড হচ্ছে...</div>
+          <div class="date-hijri-text" id="displayHijriBn"></div>
+        </div>
+        <button class="icon-btn" id="nextDayBtn" type="button" aria-label="পরের দিন">&#8250;</button>
+      </div>
+
+      <div class="past-edit-banner" id="pastEditBanner">
+        <span>অতীতের রেকর্ড সম্পাদনা করছেন</span>
+        <button class="btn-mini" type="button" onclick="goToToday()">আজকে ফিরুন</button>
+      </div>
+
+      <div class="progress-hero">
+        <div class="ring-wrap">
+          <svg class="ring-svg" viewBox="0 0 88 88">
+            <circle class="ring-bg" cx="44" cy="44" r="36"></circle>
+            <circle class="ring-fg" id="progressRingFg" cx="44" cy="44" r="36" stroke-dasharray="226.19" stroke-dashoffset="226.19"></circle>
+          </svg>
+          <div class="ring-center-text">
+            <span class="ring-percent" id="heroPercent">০%</span>
+            <span class="ring-label">অগ্রগতি</span>
+          </div>
+        </div>
+        <div class="hero-stats">
+          <h2 id="heroGreeting">আজকের আমল সারসংক্ষেপ</h2>
+          <div class="stat-mini-grid">
+            <div class="stat-mini-item"><span>ফরজ</span><strong id="statFard">০/৫</strong></div>
+            <div class="stat-mini-item"><span>সুন্নাত</span><strong id="statSunnah">০/৫</strong></div>
+            <div class="stat-mini-item"><span>অতিরিক্ত</span><strong id="statExtra">০/৩</strong></div>
+            <div class="stat-mini-item"><span>কুরআন</span><strong id="statQuran">০টি</strong></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title"><span>🕌</span> পাঁচ ওয়াক্ত নামাজ</div>
+          <span class="card-badge" id="prayerBadge">০/১০ সম্পন্ন</span>
+        </div>
+        <div id="prayersContainer"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title"><span>🌙</span> নফল ও জিকির-আযকার</div>
+          <span class="card-badge" id="extraBadge">০/৩ সম্পন্ন</span>
+        </div>
+        <div id="extrasContainer"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title"><span>📖</span> কুরআন তিলাওয়াত লগ</div>
+          <span class="card-badge" id="quranBadge">০ টি এন্ট্রি</span>
+        </div>
+        <div class="form-grid-3">
+          <div class="field-group">
+            <label for="quranPara">পারা</label>
+            <select id="quranPara" class="select-control"></select>
+          </div>
+          <div class="field-group">
+            <label for="quranSurah">সূরা</label>
+            <select id="quranSurah" class="select-control"></select>
+          </div>
+          <div class="field-group">
+            <label for="quranPage">পৃষ্ঠা নং</label>
+            <input id="quranPage" class="input-control" type="number" min="1" max="604" placeholder="যেমন: ১৫" inputmode="numeric" />
+          </div>
+        </div>
+        <button class="btn-primary" type="button" onclick="addQuranLog()">+ তিলাওয়াত যুক্ত করুন</button>
+        <div id="quranLogList" class="quran-log-list"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title"><span>📝</span> দৈনিক ব্যক্তিগত নোট</div>
+          <span class="card-badge" id="noteStatusBadge">খালি</span>
+        </div>
+        <textarea id="dailyNoteInput" class="textarea-control" placeholder="আজকের আমল, অনুভূতি, দোয়া বা আত্মসমালোচনা লিখুন..."></textarea>
+        <div style="margin-top:8px;">
+          <button class="btn-secondary" type="button" onclick="saveNoteExplicit()">নোট সংরক্ষণ করুন</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. CALENDAR & HISTORY -->
+    <section id="view-calendar" class="view-section">
+      <div class="card">
+        <div class="cal-header">
+          <button class="icon-btn" type="button" onclick="changeCalMonth(-1)" aria-label="আগের মাস">&#8249;</button>
+          <div class="cal-month-title" id="calMonthTitle">মাস</div>
+          <button class="icon-btn" type="button" onclick="changeCalMonth(1)" aria-label="পরের মাস">&#8250;</button>
+        </div>
+        <div class="cal-weekdays">
+          <span>রবি</span><span>সোম</span><span>মঙ্গল</span><span>বুধ</span><span>বৃহ</span><span>শুক্র</span><span>শনি</span>
+        </div>
+        <div class="cal-grid" id="calGrid"></div>
+        <div class="cal-legend">
+          <span><i class="legend-dot" style="background:var(--emerald-900)"></i>৮০%+</span>
+          <span><i class="legend-dot" style="background:var(--emerald-100);border:1px solid var(--emerald-600)"></i>৪০-৭৯%</span>
+          <span><i class="legend-dot" style="background:var(--gold-100);border:1px solid var(--gold-500)"></i>১-৩৯%</span>
+          <span><i class="legend-dot" style="background:var(--cream-100);border:1px solid var(--cream-300)"></i>রেকর্ড নেই</span>
+        </div>
+      </div>
+
+      <div class="card history-detail-card" id="historyDetailCard">
+        <div class="card-header">
+          <div class="card-title" id="historyDateTitle">তারিখের বিস্তারিত</div>
+          <span class="card-badge" id="historyPctBadge">০%</span>
+        </div>
+        <div id="historyDetailBody"></div>
+        <button class="btn-primary" type="button" id="editHistoryDayBtn">এই দিনের রেকর্ড সম্পাদনা করুন</button>
+      </div>
+    </section>
+
+    <!-- 3. REPORTS -->
+    <section id="view-reports" class="view-section">
+      <div class="segmented-tabs">
+        <button class="seg-btn active" type="button" data-period="weekly" onclick="setReportPeriod('weekly')">সাপ্তাহিক</button>
+        <button class="seg-btn" type="button" data-period="monthly" onclick="setReportPeriod('monthly')">মাসিক</button>
+        <button class="seg-btn" type="button" data-period="yearly" onclick="setReportPeriod('yearly')">বার্ষিক</button>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <span class="kpi-label">গড় দৈনিক অগ্রগতি</span>
+          <strong class="kpi-value" id="repAvgPct">০%</strong>
+          <span class="kpi-sub" id="repDaysActive">০ দিন রেকর্ডকৃত</span>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">মোট ফরজ ও সুন্নাত</span>
+          <strong class="kpi-value" id="repPrayersTotal">০ / ০</strong>
+          <span class="kpi-sub" id="repPrayerRate">০% পূর্ণতা</span>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">তাহাজ্জুদ ও আযকার</span>
+          <strong class="kpi-value" id="repExtraTotal">০ বার</strong>
+          <span class="kpi-sub">তাহাজ্জুদ, সকাল ও রাত</span>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">কুরআন তিলাওয়াত</span>
+          <strong class="kpi-value" id="repQuranTotal">০ বার</strong>
+          <span class="kpi-sub" id="repLastSurah">কোনো এন্ট্রি নেই</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">📊 অগ্রগতি গ্রাফ</div>
+          <span class="card-badge" id="repRangeLabel">শেষ ৭ দিন</span>
+        </div>
+        <div class="bar-chart" id="reportBarChart"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">🕌 ওয়াক্তভিত্তিক নামাজ ধারাবাহিকতা</div>
+        </div>
+        <div id="prayerBreakdownList"></div>
+      </div>
+    </section>
+
+    <!-- 4. ACCOUNT -->
+    <section id="view-account" class="view-section">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">☁️ ক্লাউড সিঙ্ক ও অ্যাকাউন্ট</div>
+          <span class="card-badge" id="cloudStatusBadge">স্থানীয় মোড</span>
+        </div>
+        <div class="profile-box">
+          <div class="avatar" id="userAvatar">আ</div>
+          <div>
+            <strong id="userNameText" style="display:block;color:var(--emerald-900);">অতিথি ব্যবহারকারী</strong>
+            <span id="userEmailText" style="font-size:0.78rem;color:var(--text-muted);">আপনার ডাটা বর্তমানে ফোনে সংরক্ষিত হচ্ছে</span>
+          </div>
+        </div>
+        <button class="google-btn" id="googleSignInBtn" type="button" onclick="handleGoogleAuth()">
+          <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
+            <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"/>
+            <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24Z"/>
+            <path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14Z"/>
+            <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96Z"/>
+          </svg>
+          <span id="googleBtnLabel">Google দিয়ে সাইন ইন করুন</span>
+        </button>
+        <button class="btn-secondary" id="googleSignOutBtn" type="button" style="display:none;margin-top:10px;" onclick="handleGoogleSignOut()">সাইন আউট</button>
+        <div class="info-box" id="cloudInfoBox">
+          আপনার সকল ইবাদত রেকর্ড স্বয়ংক্রিয়ভাবে এই ডিভাইসে সংরক্ষিত থাকে। পরবর্তী ধাপে Firebase যুক্ত করলে ক্লাউড ব্যাকআপ ও Google সাইন-ইন সক্রিয় হবে।
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <nav class="bottom-nav" aria-label="প্রধান নেভিগেশন">
+    <button class="nav-btn active" type="button" data-tab="today" onclick="switchTab('today')">
+      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+      <span>আজকে</span>
+    </button>
+    <button class="nav-btn" type="button" data-tab="calendar" onclick="switchTab('calendar')">
+      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+      <span>ক্যালেন্ডার</span>
+    </button>
+    <button class="nav-btn" type="button" data-tab="reports" onclick="switchTab('reports')">
+      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+      <span>রিপোর্ট</span>
+    </button>
+    <button class="nav-btn" type="button" data-tab="account" onclick="switchTab('account')">
+      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      <span>অ্যাকাউন্ট</span>
+    </button>
+  </nav>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+window.amalFirebase = (function () {
+  var config = {
+    apiKey: "AIzaSyD1mU2tBC8C-FDhLLNv6JQci713EGBd5Xo",
+    authDomain: "amalsathi-5b88f.firebaseapp.com",
+    projectId: "amalsathi-5b88f",
+    storageBucket: "amalsathi-5b88f.firebasestorage.app",
+    messagingSenderId: "808579122215",
+    appId: "1:808579122215:web:86c41247a546b5e609fa02",
+    measurementId: "G-JJLFGPHLSS"
+  };
+  if (!firebase.apps.length) firebase.initializeApp(config);
+  return { auth: firebase.auth(), db: firebase.firestore() };
+})();
+</script>
+<script>
+(function () {
+  'use strict';
+
+  var GUEST_STORAGE_KEY = 'amalsathi_records_v1';
+  var STORAGE_KEY = GUEST_STORAGE_KEY;
+  var currentUser = null;
+  var cloudReady = false;
+  var cloudWriteQueue = Promise.resolve();
+  var RING_CIRCUMFERENCE = 226.19;
+
+  var PRAYERS = [
+    { key: 'fajr', name: 'ফজর', rakat: '২ সুন্নাত • ২ ফরজ' },
+    { key: 'dhuhr', name: 'যোহর', rakat: '৪+২ সুন্নাত • ৪ ফরজ' },
+    { key: 'asr', name: 'আসর', rakat: '৪ সুন্নাত • ৪ ফরজ' },
+    { key: 'maghrib', name: 'মাগরিব', rakat: '২ সুন্নাত • ৩ ফরজ' },
+    { key: 'isha', name: 'ইশা', rakat: '২ সুন্নাত • ৪ ফরজ' }
+  ];
+
+  var EXTRAS = [
+    { key: 'tahajjud', icon: '🌌', title: 'তাহাজ্জুদ নামাজ', sub: 'শেষ রাতের নফল ইবাদত' },
+    { key: 'morning', icon: '🌅', title: 'সকালের আমল ও যিকির', sub: 'মাসনুন দোয়া, তাসবিহ ও আযকার' },
+    { key: 'night', icon: '✨', title: 'রাতের আমল ও আযকার', sub: 'সূরা মুলক, আয়াতুল কুরসি ও দোয়া' }
+  ];
+
+  var BN_MONTHS = ['জানুয়ারি', 'ফেব্রুয়ারি', 'মার্চ', 'এপ্রিল', 'মে', 'জুন', 'জুলাই', 'আগস্ট', 'সেপ্টেম্বর', 'অক্টোবর', 'নভেম্বর', 'ডিসেম্বর'];
+  var BN_DAYS = ['রবিবার', 'সোমবার', 'মঙ্গলবার', 'বুধবার', 'বৃহস্পতিবার', 'শুক্রবার', 'শনিবার'];
+  var HIJRI_MONTHS = ['মুহাররম', 'সফর', 'রবিউল আউয়াল', 'রবিউস সানি', 'জুমাদাল উলা', 'জুমাদাস সানিয়া', 'রজব', 'শাবান', 'রমজান', 'শাওয়াল', 'জিলকদ', 'জিলহজ'];
+
+  var SURAHS = (
+    'আল-ফাতিহা|আল-বাকারা|আলে ইমরান|আন-নিসা|আল-মায়িদাহ|আল-আনআম|আল-আরাফ|আল-আনফাল|আত-তাওবাহ|ইউনুস|' +
+    'হুদ|ইউসুফ|আর-রাদ|ইব্রাহিম|আল-হিজর|আন-নাহল|বনী ইসরাইল|আল-কাহফ|মারইয়াম|ত্বাহা|' +
+    'আল-আম্বিয়া|আল-হাজ্জ|আল-মুমিনুন|আন-নূর|আল-ফুরকান|আশ-শুআরা|আন-নামল|আল-কাসাস|আল-আনকাবুত|আর-রূম|' +
+    'লুকমান|আস-সাজদাহ|আল-আহযাব|সাবা|ফাতির|ইয়াসিন|আস-সাফফাত|সোয়াদ|আয-যুমার|গাফির|' +
+    'হা-মীম সাজদাহ|আশ-শূরা|আয-যুখরুফ|আদ-দুখান|আল-জাসিয়াহ|আল-আহকাফ|মুহাম্মদ|আল-ফাতহ|আল-হুজুরাত|ক্বাফ|' +
+    'আয-যারিয়াত|আত-তূর|আন-নাজম|আল-ক্বামার|আর-রহমান|আল-ওয়াকিয়াহ|আল-হাদীদ|আল-মুজাদালাহ|আল-হাশর|আল-মুমতাহিনাহ|' +
+    'আস-সাফ|আল-জুমুআহ|আল-মুনাফিকুন|আত-তাগাবুন|আত-তালাক|আত-তাহরীম|আল-মুলক|আল-ক্বলাম|আল-হাক্কাহ|আল-মাআরিজ|' +
+    'নূহ|আল-জিন|আল-মুযযাম্মিল|আল-মুদ্দাসসির|আল-কিয়ামাহ|আদ-দাহর|আল-মুরসালাত|আন-নাবা|আন-নাযিআত|আবাসা|' +
+    'আত-তাকভীর|আল-ইনফিতার|আল-মুতাফফিফীন|আল-ইনশিকাক|আল-বুরূজ|আত-তারিক|আল-আলা|আল-গাশিয়াহ|আল-ফজর|আল-বালাদ|' +
+    'আশ-শামস|আল-লাইল|আদ-দুহা|আল-ইনশিরাহ|আত-তীন|আল-আলাক|আল-কদর|আল-বাইয়্যিনাহ|আয-যিলযাল|আল-আদিয়াত|' +
+    'আল-কারিআহ|আত-তাকাসুর|আল-আসর|আল-হুমাযাহ|আল-ফীল|কুরাইশ|আল-মাউন|আল-কাওসার|আল-কাফিরুন|আন-নাসর|' +
+    'আল-লাহাব|আল-ইখলাস|আল-ফালাক|আন-নাস'
+  ).split('|');
+
+  var state = {
+    records: loadRecords(),
+    activeDate: getTodayKey(),
+    calYear: new Date().getFullYear(),
+    calMonth: new Date().getMonth(),
+    selectedHistoryDate: getTodayKey(),
+    reportPeriod: 'weekly',
+    noteTimer: null
+  };
+
+  function toBn(val) {
+    var digits = ['০', '১', '২', '৩', '৪', '৫', '৬', '৭', '৮', '৯'];
+    return String(val).replace(/[0-9]/g, function (d) { return digits[Number(d)]; });
+  }
+  function pad2(n) { return n < 10 ? '0' + n : String(n); }
+  function toDateKey(d) { return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()); }
+  function parseDateKey(key) { var p = key.split('-').map(Number); return new Date(p[0], p[1] - 1, p[2]); }
+  function getTodayKey() { return toDateKey(new Date()); }
+  function escapeHtml(s) {
+    return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+
+  function loadRecords() {
+    try { var raw = localStorage.getItem(STORAGE_KEY); return raw ? JSON.parse(raw) : {}; }
+    catch (e) { return {}; }
+  }
+  function persistRecords() {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state.records)); }
+    catch (e) { showToast('স্টোরেজ পূর্ণ! সেভ করা যায়নি'); }
+    if (currentUser && cloudReady) {
+      var uid = currentUser.uid;
+      var snapshot = JSON.parse(JSON.stringify(state.records));
+      cloudWriteQueue = cloudWriteQueue.then(async function () {
+        var keys = Object.keys(snapshot);
+        for (var i = 0; i < keys.length; i += 400) {
+          var batch = amalFirebase.db.batch();
+          keys.slice(i, i + 400).forEach(function (key) {
+            batch.set(amalFirebase.db.collection('users').doc(uid).collection('days').doc(key), snapshot[key], { merge: true });
+          });
+          if (keys.length) await batch.commit();
+        }
+        setSyncStatus('ক্লাউডে সেভ হয়েছে', true);
+      }).catch(function (err) {
+        console.error('AmalSathi cloud save failed:', err);
+        setSyncStatus('সিঙ্ক সমস্যা', false);
+        showToast('ক্লাউডে সেভ হয়নি। ইন্টারনেট পরীক্ষা করুন।');
+      });
+    }
+  }
+
+  function setSyncStatus(label, online) {
+    var t = document.getElementById('syncText');
+    var d = document.getElementById('syncDot');
+    var b = document.getElementById('cloudStatusBadge');
+    if (t) t.textContent = label;
+    if (d) d.classList.toggle('online', !!online);
+    if (b) b.textContent = currentUser ? (online ? 'ক্লাউড সংযুক্ত' : 'সিঙ্ক অপেক্ষমাণ') : 'স্থানীয় মোড';
+  }
+
+  function updateAccountUI(user) {
+    var name = document.getElementById('userNameText');
+    var email = document.getElementById('userEmailText');
+    var avatar = document.getElementById('userAvatar');
+    var label = document.getElementById('googleBtnLabel');
+    var btn = document.getElementById('googleSignInBtn');
+    var info = document.getElementById('cloudInfoBox');
+    var logout = document.getElementById('googleSignOutBtn');
+    if (user) {
+      if (name) name.textContent = user.displayName || 'Google ব্যবহারকারী';
+      if (email) email.textContent = user.email || '';
+      if (avatar) avatar.textContent = (user.displayName || user.email || 'আ').charAt(0).toUpperCase();
+      if (label) label.textContent = 'Google অ্যাকাউন্ট সংযুক্ত';
+      if (btn) btn.style.display = 'none';
+      if (info) info.textContent = 'আপনার ইবাদতের রেকর্ড এই Google অ্যাকাউন্টের সঙ্গে ক্লাউডে সংরক্ষিত হচ্ছে। অন্য ডিভাইসে একই অ্যাকাউন্টে সাইন-ইন করলে রেকর্ড পাওয়া যাবে।';
+      if (logout) logout.style.display = 'block';
+    } else {
+      if (name) name.textContent = 'অতিথি ব্যবহারকারী';
+      if (email) email.textContent = 'আপনার ডাটা বর্তমানে এই ফোনে সংরক্ষিত হচ্ছে';
+      if (avatar) avatar.textContent = 'আ';
+      if (label) label.textContent = 'Google দিয়ে সাইন ইন করুন';
+      if (btn) btn.style.display = 'flex';
+      if (info) info.textContent = 'সাইন-ইন না করলে রেকর্ড শুধু এই ডিভাইসে থাকবে। ক্লাউড ব্যাকআপের জন্য Google দিয়ে সাইন-ইন করুন।';
+      if (logout) logout.style.display = 'none';
+    }
+  }
+
+  async function loadUserCloud(user) {
+    cloudReady = false;
+    setSyncStatus('ক্লাউড লোড হচ্ছে...', false);
+    var guestRecords = {};
+    try { guestRecords = JSON.parse(localStorage.getItem(GUEST_STORAGE_KEY) || '{}'); } catch (e) {}
+    var ref = amalFirebase.db.collection('users').doc(user.uid).collection('days');
+    var snap = await ref.get();
+    var cloudRecords = {};
+    snap.forEach(function (doc) { cloudRecords[doc.id] = doc.data(); });
+    if (snap.empty && Object.keys(guestRecords).length) {
+      state.records = guestRecords;
+      STORAGE_KEY = 'amalsathi_records_' + user.uid;
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state.records)); } catch (e) {}
+      cloudReady = true;
+      await saveAllCloudRecords();
+      showToast('এই ফোনের পুরোনো রেকর্ড ক্লাউডে নেওয়া হয়েছে');
+    } else {
+      state.records = cloudRecords;
+      STORAGE_KEY = 'amalsathi_records_' + user.uid;
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state.records)); } catch (e) {}
+      cloudReady = true;
+      setSyncStatus('ক্লাউড সিঙ্ক হয়েছে', true);
+    }
+    renderDashboard(); renderCalendar(); renderReports();
+  }
+
+  async function saveAllCloudRecords() {
+    if (!currentUser) return;
+    var keys = Object.keys(state.records);
+    for (var i = 0; i < keys.length; i += 400) {
+      var batch = amalFirebase.db.batch();
+      keys.slice(i, i + 400).forEach(function (key) {
+        batch.set(amalFirebase.db.collection('users').doc(currentUser.uid).collection('days').doc(key), state.records[key], { merge: true });
+      });
+      if (keys.length) await batch.commit();
+    }
+    setSyncStatus('ক্লাউডে সেভ হয়েছে', true);
+  }
+
+  function createEmptyRecord() {
+    return {
+      prayers: {
+        fajr: { fard: false, sunnah: false }, dhuhr: { fard: false, sunnah: false },
+        asr: { fard: false, sunnah: false }, maghrib: { fard: false, sunnah: false },
+        isha: { fard: false, sunnah: false }
+      },
+      extras: { tahajjud: false, morning: false, night: false },
+      quran: [],
+      note: ''
+    };
+  }
+
+  function getRecordReadOnly(key) {
+    var r = state.records[key];
+    var base = createEmptyRecord();
+    if (!r) return base;
+    PRAYERS.forEach(function (p) {
+      if (r.prayers && r.prayers[p.key]) {
+        base.prayers[p.key].fard = !!r.prayers[p.key].fard;
+        base.prayers[p.key].sunnah = !!r.prayers[p.key].sunnah;
+      }
+    });
+    EXTRAS.forEach(function (ex) { if (r.extras) base.extras[ex.key] = !!r.extras[ex.key]; });
+    base.quran = Array.isArray(r.quran) ? r.quran : [];
+    base.note = typeof r.note === 'string' ? r.note : '';
+    return base;
+  }
+
+  function getOrCreateRecord(key) {
+    if (!state.records[key]) state.records[key] = createEmptyRecord();
+    return state.records[key];
+  }
+
+  function calcStats(rec) {
+    var fard = 0, sunnah = 0, extra = 0;
+    PRAYERS.forEach(function (p) {
+      if (rec.prayers[p.key].fard) fard++;
+      if (rec.prayers[p.key].sunnah) sunnah++;
+    });
+    EXTRAS.forEach(function (ex) { if (rec.extras[ex.key]) extra++; });
+    var quranCount = rec.quran.length;
+    var completed = fard + sunnah + extra + (quranCount > 0 ? 1 : 0);
+    return { fard: fard, sunnah: sunnah, extra: extra, quranCount: quranCount, percent: Math.round((completed / 14) * 100) };
+  }
+
+  function formatDateBn(key) {
+    var d = parseDateKey(key);
+    var prefix = key === getTodayKey() ? 'আজ, ' : '';
+    return prefix + BN_DAYS[d.getDay()] + ', ' + toBn(d.getDate()) + ' ' + BN_MONTHS[d.getMonth()] + ' ' + toBn(d.getFullYear());
+  }
+
+  function getHijriBn(key) {
+    try {
+      var d = parseDateKey(key);
+      var fmt = new Intl.DateTimeFormat('en-u-ca-islamic-umalqura', { day: 'numeric', month: 'numeric', year: 'numeric' });
+      var parts = fmt.formatToParts(d);
+      var day = '', month = 1, year = '';
+      parts.forEach(function (p) {
+        if (p.type === 'day') day = p.value;
+        if (p.type === 'month') month = Number(p.value) || 1;
+        if (p.type === 'year') year = p.value.replace(/\D/g, '');
+      });
+      if (!day || !year) return '';
+      return toBn(day) + ' ' + (HIJRI_MONTHS[month - 1] || '') + ' ' + toBn(year) + ' হিজরি';
+    } catch (e) { return ''; }
+  }
+
+  var toastTimer = null;
+  function showToast(msg) {
+    var el = document.getElementById('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { el.classList.remove('show'); }, 2200);
+  }
+
+  function initDropdowns() {
+    var paraHtml = '';
+    for (var i = 1; i <= 30; i++) paraHtml += '<option value="' + i + '">পারা ' + toBn(i) + '</option>';
+    document.getElementById('quranPara').innerHTML = paraHtml;
+
+    var surahHtml = '';
+    SURAHS.forEach(function (name, idx) {
+      surahHtml += '<option value="' + (idx + 1) + '">' + toBn(idx + 1) + '. ' + name + '</option>';
+    });
+    document.getElementById('quranSurah').innerHTML = surahHtml;
+  }
+
+  function renderDashboard() {
+    var key = state.activeDate, todayKey = getTodayKey();
+    var rec = getRecordReadOnly(key), stats = calcStats(rec);
+
+    document.getElementById('displayDateBn').textContent = formatDateBn(key);
+    document.getElementById('displayHijriBn').textContent = getHijriBn(key);
+    document.getElementById('nextDayBtn').disabled = (key >= todayKey);
+    document.getElementById('pastEditBanner').classList.toggle('show', key < todayKey);
+
+    document.getElementById('heroGreeting').textContent = key === todayKey ? 'আজকের আমল সারসংক্ষেপ' : 'পূর্ববর্তী দিনের আমল';
+    document.getElementById('heroPercent').textContent = toBn(stats.percent) + '%';
+    document.getElementById('progressRingFg').style.strokeDashoffset = (RING_CIRCUMFERENCE - (stats.percent / 100) * RING_CIRCUMFERENCE).toFixed(2);
+
+    document.getElementById('statFard').textContent = toBn(stats.fard) + '/৫';
+    document.getElementById('statSunnah').textContent = toBn(stats.sunnah) + '/৫';
+    document.getElementById('statExtra').textContent = toBn(stats.extra) + '/৩';
+    document.getElementById('statQuran').textContent = toBn(stats.quranCount) + 'টি';
+    document.getElementById('prayerBadge').textContent = toBn(stats.fard + stats.sunnah) + '/১০ সম্পন্ন';
+    document.getElementById('extraBadge').textContent = toBn(stats.extra) + '/৩ সম্পন্ন';
+    document.getElementById('quranBadge').textContent = toBn(stats.quranCount) + ' টি এন্ট্রি';
+
+    var pHtml = '';
+    PRAYERS.forEach(function (p) {
+      var st = rec.prayers[p.key];
+      pHtml += '<div class="prayer-row">' +
+        '<div class="prayer-info"><span class="prayer-name">' + p.name + '</span><span class="prayer-rakat">' + p.rakat + '</span></div>' +
+        '<div class="prayer-toggles">' +
+          '<button type="button" class="check-pill ' + (st.fard ? 'checked-fard' : '') + '" onclick="togglePrayer(\'' + p.key + '\',\'fard\')">' +
+            '<span class="box">' + (st.fard ? '✓' : '') + '</span><span>ফরজ</span>' +
+          '</button>' +
+          '<button type="button" class="check-pill ' + (st.sunnah ? 'checked-sunnah' : '') + '" onclick="togglePrayer(\'' + p.key + '\',\'sunnah\')">' +
+            '<span class="box">' + (st.sunnah ? '✓' : '') + '</span><span>সুন্নাত</span>' +
+          '</button>' +
+        '</div></div>';
+    });
+    document.getElementById('prayersContainer').innerHTML = pHtml;
+
+    var eHtml = '';
+    EXTRAS.forEach(function (ex) {
+      var active = rec.extras[ex.key];
+      eHtml += '<button type="button" class="extra-item ' + (active ? 'active' : '') + '" onclick="toggleExtra(\'' + ex.key + '\')">' +
+        '<div class="extra-left"><div class="extra-icon">' + ex.icon + '</div>' +
+        '<div><span class="extra-title">' + ex.title + '</span><span class="extra-sub">' + ex.sub + '</span></div></div>' +
+        '<span class="extra-toggle-badge">' + (active ? '✓' : '') + '</span></button>';
+    });
+    document.getElementById('extrasContainer').innerHTML = eHtml;
+
+    var qList = document.getElementById('quranLogList');
+    if (rec.quran.length === 0) {
+      qList.innerHTML = '<div class="empty-hint">আজ এখনো কোনো কুরআন তিলাওয়াত যুক্ত করা হয়নি</div>';
+    } else {
+      var qHtml = '';
+      rec.quran.forEach(function (item, idx) {
+        qHtml += '<div class="quran-log-item"><div>' +
+          '<div class="quran-log-meta">পারা ' + toBn(item.para) + ' • সূরা ' + escapeHtml(item.surahName) + '</div>' +
+          '<div class="quran-log-sub">পৃষ্ঠা নং: ' + toBn(item.page) + '</div></div>' +
+          '<button type="button" class="btn-delete" onclick="deleteQuranLog(' + idx + ')" aria-label="মুছুন">✕</button></div>';
+      });
+      qList.innerHTML = qHtml;
+    }
+
+    document.getElementById('dailyNoteInput').value = rec.note;
+    document.getElementById('noteStatusBadge').textContent = rec.note.trim() ? 'সংরক্ষিত' : 'খালি';
+  }
+
+  window.togglePrayer = function (prayerKey, type) {
+    var rec = getOrCreateRecord(state.activeDate);
+    rec.prayers[prayerKey][type] = !rec.prayers[prayerKey][type];
+    persistRecords(); renderDashboard();
+  };
+
+  window.toggleExtra = function (extraKey) {
+    var rec = getOrCreateRecord(state.activeDate);
+    rec.extras[extraKey] = !rec.extras[extraKey];
+    persistRecords(); renderDashboard();
+  };
+
+  window.addQuranLog = function () {
+    var para = Number(document.getElementById('quranPara').value) || 1;
+    var surahIdx = Number(document.getElementById('quranSurah').value) || 1;
+    var pageInput = document.getElementById('quranPage');
+    var page = Number(pageInput.value);
+    if (!page || page < 1 || page > 604) { showToast('সঠিক পৃষ্ঠা নম্বর লিখুন (১–৬০৪)'); pageInput.focus(); return; }
+    var rec = getOrCreateRecord(state.activeDate);
+    rec.quran.push({ para: para, surahIndex: surahIdx, surahName: SURAHS[surahIdx - 1], page: page });
+    pageInput.value = '';
+    persistRecords(); renderDashboard(); showToast('তিলাওয়াত যুক্ত হয়েছে');
+  };
+
+  window.deleteQuranLog = function (index) {
+    var rec = getOrCreateRecord(state.activeDate);
+    rec.quran.splice(index, 1);
+    persistRecords(); renderDashboard(); showToast('এন্ট্রি মুছে ফেলা হয়েছে');
+  };
+
+  window.saveNoteExplicit = function () {
+    var text = document.getElementById('dailyNoteInput').value;
+    var rec = getOrCreateRecord(state.activeDate);
+    rec.note = text;
+    persistRecords();
+    document.getElementById('noteStatusBadge').textContent = text.trim() ? 'সংরক্ষিত' : 'খালি';
+    showToast('নোট সংরক্ষিত হয়েছে');
+  };
+
+  function shiftActiveDate(days) {
+    var d = parseDateKey(state.activeDate);
+    d.setDate(d.getDate() + days);
+    var nextKey = toDateKey(d);
+    if (nextKey > getTodayKey()) return;
+    state.activeDate = nextKey; renderDashboard();
+  }
+
+  window.goToToday = function () { state.activeDate = getTodayKey(); renderDashboard(); };
+
+  function renderCalendar() {
+    var y = state.calYear, m = state.calMonth, todayKey = getTodayKey();
+    document.getElementById('calMonthTitle').textContent = BN_MONTHS[m] + ' ' + toBn(y);
+    var firstDay = new Date(y, m, 1).getDay();
+    var daysInMonth = new Date(y, m + 1, 0).getDate();
+    var html = '';
+    for (var b = 0; b < firstDay; b++) html += '<div class="cal-day empty"></div>';
+    for (var day = 1; day <= daysInMonth; day++) {
+      var key = y + '-' + pad2(m + 1) + '-' + pad2(day);
+      var isFuture = key > todayKey;
+      var stats = state.records[key] ? calcStats(getRecordReadOnly(key)) : null;
+      var cls = 'cal-day' + (isFuture ? ' future' : '') + (key === todayKey ? ' today-mark' : '') + (key === state.selectedHistoryDate ? ' selected' : '');
+      if (stats && stats.percent >= 80) cls += ' lvl-high';
+      else if (stats && stats.percent >= 40) cls += ' lvl-mid';
+      else if (stats && stats.percent > 0) cls += ' lvl-low';
+      html += '<button type="button" class="' + cls + '" ' + (isFuture ? 'disabled' : 'onclick="selectHistoryDay(\'' + key + '\')"') + '>' +
+        '<span class="cal-day-num">' + toBn(day) + '</span>' +
+        '<span class="cal-day-pct">' + (stats && stats.percent > 0 ? toBn(stats.percent) + '%' : '') + '</span></button>';
+    }
+    document.getElementById('calGrid').innerHTML = html;
+    renderHistoryDetail(state.selectedHistoryDate);
+  }
+
+  window.selectHistoryDay = function (key) { state.selectedHistoryDate = key; renderCalendar(); };
+  window.changeCalMonth = function (delta) {
+    state.calMonth += delta;
+    if (state.calMonth < 0) { state.calMonth = 11; state.calYear--; }
+    else if (state.calMonth > 11) { state.calMonth = 0; state.calYear++; }
+    renderCalendar();
+  };
+
+  function renderHistoryDetail(key) {
+    var rec = getRecordReadOnly(key), stats = calcStats(rec);
+    document.getElementById('historyDateTitle').textContent = formatDateBn(key);
+    document.getElementById('historyPctBadge').textContent = toBn(stats.percent) + '%';
+    var hasAny = !!state.records[key] && (stats.percent > 0 || rec.note.trim() !== '');
+    var body = document.getElementById('historyDetailBody');
+    if (!hasAny) {
+      body.innerHTML = '<div class="empty-hint" style="margin-bottom:10px;">এই তারিখে এখনো কোনো ইবাদত রেকর্ড সংরক্ষিত নেই।</div>';
+    } else {
+      body.innerHTML = '<div class="history-summary-grid">' +
+        '<div class="summary-box"><span>ফরজ নামাজ</span><strong>' + toBn(stats.fard) + ' / ৫</strong></div>' +
+        '<div class="summary-box"><span>সুন্নাত নামাজ</span><strong>' + toBn(stats.sunnah) + ' / ৫</strong></div>' +
+        '<div class="summary-box"><span>নফল ও আযকার</span><strong>' + toBn(stats.extra) + ' / ৩</strong></div>' +
+        '<div class="summary-box"><span>কুরআন এন্ট্রি</span><strong>' + toBn(stats.quranCount) + ' টি</strong></div>' +
+        '</div>' + (rec.note.trim() ? '<div class="info-box" style="margin:0 0 10px;"><strong>নোট:</strong> ' + escapeHtml(rec.note) + '</div>' : '');
+    }
+    document.getElementById('editHistoryDayBtn').onclick = function () {
+      state.activeDate = key; switchTab('today'); showToast('রেকর্ড সম্পাদনার জন্য খোলা হয়েছে');
+    };
+  }
+
+  window.setReportPeriod = function (period) {
+    state.reportPeriod = period;
+    document.querySelectorAll('.seg-btn').forEach(function (btn) {
+      btn.classList.toggle('active', btn.getAttribute('data-period') === period);
+    });
+    renderReports();
+  };
+
+  function collectKeysInRange(daysCount) {
+    var keys = [], base = new Date();
+    for (var i = daysCount - 1; i >= 0; i--) {
+      keys.push(toDateKey(new Date(base.getFullYear(), base.getMonth(), base.getDate() - i)));
+    }
+    return keys;
+  }
+
+  function renderReports() {
+    var period = state.reportPeriod, keys = [], buckets = [], now = new Date();
+    if (period === 'weekly') {
+      keys = collectKeysInRange(7);
+      document.getElementById('repRangeLabel').textContent = 'শেষ ৭ দিন';
+      keys.forEach(function (k) {
+        var d = parseDateKey(k);
+        buckets.push({ label: BN_DAYS[d.getDay()].slice(0, 3), val: state.records[k] ? calcStats(getRecordReadOnly(k)).percent : 0 });
+      });
+    } else if (period === 'monthly') {
+      var daysInCurMonth = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
+      for (var d = 1; d <= now.getDate(); d++) keys.push(now.getFullYear() + '-' + pad2(now.getMonth() + 1) + '-' + pad2(d));
+      document.getElementById('repRangeLabel').textContent = BN_MONTHS[now.getMonth()] + ' (' + toBn(daysInCurMonth) + ' দিন)';
+      for (var w = 0; w < 4; w++) {
+        var start = w * 7 + 1, end = w === 3 ? now.getDate() : Math.min((w + 1) * 7, now.getDate()), sumW = 0, cntW = 0;
+        for (var dd = start; dd <= end; dd++) {
+          var wk = now.getFullYear() + '-' + pad2(now.getMonth() + 1) + '-' + pad2(dd);
+          if (state.records[wk]) sumW += calcStats(getRecordReadOnly(wk)).percent;
+          cntW++;
+        }
+        buckets.push({ label: 'সপ্তাহ ' + toBn(w + 1), val: cntW ? Math.round(sumW / cntW) : 0 });
+      }
+    } else {
+      document.getElementById('repRangeLabel').textContent = toBn(now.getFullYear()) + ' সাল';
+      for (var m = 0; m <= now.getMonth(); m++) {
+        var maxD = m === now.getMonth() ? now.getDate() : new Date(now.getFullYear(), m + 1, 0).getDate(), sumM = 0;
+        for (var day = 1; day <= maxD; day++) {
+          var mk = now.getFullYear() + '-' + pad2(m + 1) + '-' + pad2(day);
+          keys.push(mk);
+          if (state.records[mk]) sumM += calcStats(getRecordReadOnly(mk)).percent;
+        }
+        buckets.push({ label: BN_MONTHS[m].slice(0, 3), val: maxD ? Math.round(sumM / maxD) : 0 });
+      }
+    }
+
+    var activeDays = 0, totalPct = 0, fardSum = 0, sunnahSum = 0, extraSum = 0, quranSum = 0, lastSurah = '';
+    var perPrayer = { fajr: 0, dhuhr: 0, asr: 0, maghrib: 0, isha: 0 };
+    keys.forEach(function (k) {
+      if (!state.records[k]) return;
+      var rec = getRecordReadOnly(k), st = calcStats(rec);
+      if (st.percent > 0 || rec.note.trim()) activeDays++;
+      totalPct += st.percent; fardSum += st.fard; sunnahSum += st.sunnah; extraSum += st.extra; quranSum += st.quranCount;
+      if (rec.quran.length > 0) lastSurah = rec.quran[rec.quran.length - 1].surahName;
+      PRAYERS.forEach(function (p) { if (rec.prayers[p.key].fard) perPrayer[p.key]++; });
+    });
+
+    var denom = keys.length || 1, maxPrayers = denom * 10;
+    document.getElementById('repAvgPct').textContent = toBn(Math.round(totalPct / denom)) + '%';
+    document.getElementById('repDaysActive').textContent = toBn(activeDays) + ' দিন রেকর্ডকৃত';
+    document.getElementById('repPrayersTotal').textContent = toBn(fardSum + sunnahSum) + ' / ' + toBn(maxPrayers);
+    document.getElementById('repPrayerRate').textContent = toBn(Math.round(((fardSum + sunnahSum) / maxPrayers) * 100)) + '% পূর্ণতা';
+    document.getElementById('repExtraTotal').textContent = toBn(extraSum) + ' বার';
+    document.getElementById('repQuranTotal').textContent = toBn(quranSum) + ' বার';
+    document.getElementById('repLastSurah').textContent = lastSurah ? 'সর্বশেষ: ' + lastSurah : 'কোনো এন্ট্রি নেই';
+
+    var chartHtml = '';
+    buckets.forEach(function (b) {
+      chartHtml += '<div class="bar-col"><span class="bar-val">' + toBn(b.val) + '%</span>' +
+        '<div class="bar-track"><div class="bar-fill" style="height:' + b.val + '%"></div></div>' +
+        '<span class="bar-lbl">' + b.label + '</span></div>';
+    });
+    document.getElementById('reportBarChart').innerHTML = chartHtml;
+
+    var pbHtml = '';
+    PRAYERS.forEach(function (p) {
+      var pct = Math.round((perPrayer[p.key] / denom) * 100);
+      pbHtml += '<div class="prayer-breakdown-row"><span class="pb-name">' + p.name + '</span>' +
+        '<div class="pb-track"><div class="pb-fill" style="width:' + pct + '%"></div></div>' +
+        '<span class="pb-pct">' + toBn(pct) + '%</span></div>';
+    });
+    document.getElementById('prayerBreakdownList').innerHTML = pbHtml;
+  }
+
+  window.handleGoogleAuth = async function () {
+    try {
+      var provider = new firebase.auth.GoogleAuthProvider();
+      provider.setCustomParameters({ prompt: 'select_account' });
+      await amalFirebase.auth.signInWithPopup(provider);
+    } catch (err) {
+      console.error('Google sign-in:', err);
+      if (err.code === 'auth/popup-blocked' || err.code === 'auth/operation-not-supported-in-this-environment') {
+        try { await amalFirebase.auth.signInWithRedirect(provider); return; }
+        catch (redirectErr) { console.error(redirectErr); }
+      }
+      showToast('সাইন-ইন হয়নি: ' + (err.code || 'সমস্যা হয়েছে'));
+    }
+  };
+
+  window.handleGoogleSignOut = async function () {
+    try { await amalFirebase.auth.signOut(); showToast('সাইন আউট হয়েছে'); }
+    catch (err) { console.error(err); showToast('সাইন আউট করা যায়নি'); }
+  };
+
+  window.switchTab = function (tabName) {
+    document.querySelectorAll('.view-section').forEach(function (sec) { sec.classList.toggle('active', sec.id === 'view-' + tabName); });
+    document.querySelectorAll('.nav-btn').forEach(function (btn) { btn.classList.toggle('active', btn.getAttribute('data-tab') === tabName); });
+    if (tabName === 'today') renderDashboard();
+    else if (tabName === 'calendar') renderCalendar();
+    else if (tabName === 'reports') renderReports();
+  };
+
+  initDropdowns();
+  document.getElementById('prevDayBtn').addEventListener('click', function () { shiftActiveDate(-1); });
+  document.getElementById('nextDayBtn').addEventListener('click', function () { shiftActiveDate(1); });
+  document.getElementById('dailyNoteInput').addEventListener('input', function (e) {
+    clearTimeout(state.noteTimer);
+    document.getElementById('noteStatusBadge').textContent = 'সংরক্ষণ হচ্ছে...';
+    var val = e.target.value;
+    state.noteTimer = setTimeout(function () {
+      var rec = getOrCreateRecord(state.activeDate);
+      rec.note = val; persistRecords();
+      document.getElementById('noteStatusBadge').textContent = val.trim() ? 'সংরক্ষিত' : 'খালি';
+    }, 450);
+  });
+
+  updateAccountUI(null);
+  amalFirebase.auth.getRedirectResult().catch(function (err) { console.error('Redirect result:', err); });
+  amalFirebase.auth.onAuthStateChanged(async function (user) {
+    currentUser = user || null;
+    updateAccountUI(currentUser);
+    if (user) {
+      try { await loadUserCloud(user); }
+      catch (err) {
+        console.error('Cloud load failed:', err);
+        cloudReady = false;
+        setSyncStatus('ক্লাউড লোড হয়নি', false);
+        showToast('ক্লাউড ডাটা লোড হয়নি। Firestore Rules/ইন্টারনেট পরীক্ষা করুন।');
+      }
+    } else {
+      cloudReady = false;
+      STORAGE_KEY = GUEST_STORAGE_KEY;
+      state.records = loadRecords();
+      setSyncStatus('অফলাইন সেভ', false);
+      renderDashboard(); renderCalendar(); renderReports();
+    }
+  });
+
+  renderDashboard();
+})();
+</script>
+</body>
+</html>
