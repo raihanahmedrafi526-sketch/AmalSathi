@@ -1,0 +1,25 @@
+{
+  "id": "/AmalSathi/",
+  "name": "AmalSathi",
+  "short_name": "AmalSathi",
+  "description": "আমলসাথী — ব্যক্তিগত ইসলামিক ইবাদত ট্র্যাকার। নামাজ, কুরআন তিলাওয়াত ও দৈনিক আমল হিসাব রাখুন।",
+  "lang": "bn",
+  "dir": "ltr",
+  "start_url": "/AmalSathi/",
+  "scope": "/AmalSathi/",
+  "display": "standalone",
+  "background_color": "#F8F5EC",
+  "theme_color": "#064E3B",
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
